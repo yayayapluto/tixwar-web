@@ -93,7 +93,7 @@ Run `lint`, `typecheck`, and `build` before every commit. Do not proceed if any 
 | `/tickets`           | authenticated | Issued tickets                                                |
 | `/tickets/$ticketId` | authenticated | Ticket QR, download                                           |
 | `/api-keys`          | authenticated | Create, copy-once, list, revoke API keys                      |
-| `/debug/stream`      | admin only    | Load generator, chaos injection, live trace feed              |
+| `/debug/stream`      | admin only    | Load generator with live progress monitor, chaos injection, live trace feed |
 
 `requireAuth` redirects unauthenticated users to `/login?redirect=<current URL>`; `requireAdmin`
 also requires `session.user.role === 'admin'`.
@@ -119,6 +119,7 @@ Realtime hooks (`src/lib/sse.ts`) use generated SSE endpoints:
 - `useStockStream` invalidates event and event-stats queries on `stock.released`.
 - `useOrderStream` patches order status from `order.status`, then invalidates orders and tickets.
 - `useDebugStream` feeds admin traces.
+- `useDebugLoadProgress` polls `GET /debug/load/progress/:runId` every 250 ms while a load run is active, feeding the progress bar and live outcome counts (succeeded, conflicts, rate-limited, failed, other) in the load generator drawer; the last-run line also shows req/s, p95, duration, and sample errors.
 
 Aborts and connection resets are ignored because the generated client reconnects. Streams are
 disabled on unmount.
