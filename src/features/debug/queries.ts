@@ -1,10 +1,31 @@
 import type { components } from '@api-types'
-import { useMutation } from '@tanstack/react-query'
-import { getDebugStream, postDebugChaos, postDebugLoad } from '@/lib/client'
+import { useMutation, useQuery } from '@tanstack/react-query'
+import {
+  getDebugLoadProgressByRunId,
+  getDebugStream,
+  postDebugChaos,
+  postDebugLoad,
+} from '@/lib/client'
 import { useSse } from '@/lib/sse'
 
 export type DebugLoadRequest = components['schemas']['DebugLoadRequest']
 export type DebugChaosRequest = components['schemas']['DebugChaosRequest']
+export type LoadProgress = components['schemas']['LoadProgress']
+
+// Live progress of an in-flight load run. Polls every 250 ms while the run
+// is active; the API keeps a run's progress for a few minutes after it ends.
+export function useDebugLoadProgress(runId: string | null, enabled: boolean) {
+  return useQuery({
+    queryKey: ['debug-load-progress', runId],
+    queryFn: async (): Promise<LoadProgress | null> => {
+      if (!runId) return null
+      const res = await getDebugLoadProgressByRunId({ path: { runId } })
+      return res.data?.data ?? null
+    },
+    enabled: enabled && runId !== null,
+    refetchInterval: 250,
+  })
+}
 
 export function useDebugLoad() {
   return useMutation({

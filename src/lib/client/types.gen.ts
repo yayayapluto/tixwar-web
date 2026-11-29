@@ -97,6 +97,7 @@ export type DebugLoadRequest = {
     concurrency?: number;
     requests?: number;
     quantity?: number;
+    runId?: string;
 };
 
 export type DebugChaosRequest = {
@@ -405,6 +406,23 @@ export type ChaosStateOverview = {
             [key: string]: unknown;
         };
     }>;
+};
+
+export type LoadProgress = {
+    runId: string;
+    scenario: 'single' | 'crowd' | 'abuse';
+    requests: number;
+    concurrency: number;
+    completed: number;
+    succeeded: number;
+    conflicts: number;
+    rateLimited: number;
+    failed: number;
+    other: number;
+    done: boolean;
+    durationMs: number;
+    requestsPerSecond: number;
+    p95Ms: number;
 };
 
 export type PostV1AuthRegisterData = {
@@ -1562,6 +1580,45 @@ export type PostDebugLoadResponses = {
      */
     200: unknown;
 };
+
+export type GetDebugLoadProgressByRunIdData = {
+    body?: never;
+    path: {
+        runId: string;
+    };
+    query?: never;
+    url: '/debug/load/progress/{runId}';
+};
+
+export type GetDebugLoadProgressByRunIdErrors = {
+    /**
+     * RFC 7807 problem response (401)
+     */
+    401: Problem;
+    /**
+     * RFC 7807 problem response (403)
+     */
+    403: Problem;
+    /**
+     * RFC 7807 problem response (404)
+     */
+    404: Problem;
+};
+
+export type GetDebugLoadProgressByRunIdError = GetDebugLoadProgressByRunIdErrors[keyof GetDebugLoadProgressByRunIdErrors];
+
+export type GetDebugLoadProgressByRunIdResponses = {
+    /**
+     * Load progress
+     */
+    200: {
+        data: LoadProgress;
+        meta: Meta;
+        links: Links;
+    };
+};
+
+export type GetDebugLoadProgressByRunIdResponse = GetDebugLoadProgressByRunIdResponses[keyof GetDebugLoadProgressByRunIdResponses];
 
 export type GetDebugChaosData = {
     body?: never;
